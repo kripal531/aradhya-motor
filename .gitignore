@@ -1,0 +1,15 @@
+bin/
+obj/
+node_modules/
+frontend/dist/
+backend/AradhyaMotor.Api/wwwroot/
+backend/AradhyaMotor.Api/uploads/
+*.user
+.vs/
+.vscode/
+.env
+.env.*
+*.backup
+
+# Project brief (kept local)
+*.pdf
