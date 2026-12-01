@@ -17,8 +17,12 @@ var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
 // ---------------- Database ----------------
-var connectionString = config.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured. See README.md (user-secrets / environment variables).");
+// Hosts like Render provide DATABASE_URL (postgres://user:pass@host:port/db); it takes priority.
+var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+var connectionString = !string.IsNullOrWhiteSpace(databaseUrl)
+    ? ConnectionStrings.FromDatabaseUrl(databaseUrl)
+    : config.GetConnectionString("Default")
+      ?? throw new InvalidOperationException("ConnectionStrings:Default is not configured. See README.md (user-secrets / environment variables).");
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
 
 // ---------------- Services ----------------
@@ -174,7 +178,8 @@ app.UseStatusCodePages();
 if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"))
 {
     app.UseHsts();
-    app.UseHttpsRedirection();
+    // The platform health check calls /health over plain HTTP inside the network.
+    app.UseWhen(c => !c.Request.Path.StartsWithSegments("/health"), b => b.UseHttpsRedirection());
 }
 
 app.Use(async (ctx, next) =>

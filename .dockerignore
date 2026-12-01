@@ -1,0 +1,8 @@
+**/node_modules
+**/bin
+**/obj
+backend/AradhyaMotor.Api/wwwroot
+backend/AradhyaMotor.Api/uploads
+backend/AradhyaMotor.Tests
+.git
+*.pdf

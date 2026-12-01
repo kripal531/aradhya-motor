@@ -1,0 +1,28 @@
+# Render Blueprint: free web service (Docker) + free PostgreSQL.
+# Deploy: https://dashboard.render.com/blueprint/new?repo=https://github.com/kripal531/aradhya-motor
+databases:
+  - name: aradhya-motor-db
+    plan: free
+    databaseName: lionmoter
+    user: lionmoter
+
+services:
+  - type: web
+    name: aradhya-motor
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: aradhya-motor-db
+          property: connectionString
+      - key: SeedAdmin__UserName
+        value: chirag
+      - key: SeedAdmin__Email
+        value: owner@aradhyamotor.local
+      # Asked for in the Render dashboard when the Blueprint is created (min 10 characters).
+      - key: SeedAdmin__Password
+        sync: false
