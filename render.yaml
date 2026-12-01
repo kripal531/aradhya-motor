@@ -1,10 +1,8 @@
-# Render Blueprint: free web service (Docker) + free PostgreSQL.
+# Render Blueprint: free web service (Docker).
+# The PostgreSQL database is NOT created here (Render allows one free database per workspace).
+# Create a "lionmoter" database inside your existing Render PostgreSQL instance and paste its
+# Internal Database URL as DATABASE_URL when the Blueprint asks for it (see README.md).
 # Deploy: https://dashboard.render.com/blueprint/new?repo=https://github.com/kripal531/aradhya-motor
-databases:
-  - name: aradhya-motor-db
-    plan: free
-    databaseName: lionmoter
-    user: lionmoter
 
 services:
   - type: web
@@ -15,14 +13,13 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
+      # postgres://user:password@host:5432/lionmoter  (asked for in the dashboard)
       - key: DATABASE_URL
-        fromDatabase:
-          name: aradhya-motor-db
-          property: connectionString
+        sync: false
       - key: SeedAdmin__UserName
         value: chirag
       - key: SeedAdmin__Email
         value: owner@aradhyamotor.local
-      # Asked for in the Render dashboard when the Blueprint is created (min 10 characters).
+      # Asked for in the dashboard (min 10 characters).
       - key: SeedAdmin__Password
         sync: false
